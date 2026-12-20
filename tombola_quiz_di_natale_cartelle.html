@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tombola Quiz di Natale - Cartelle</title>
+<style>
+  :root {
+    --bg: #0b1613;
+    --bg-radial: radial-gradient(circle at 18% 0%, #1d352b 0%, #0b1613 55%, #19090d 100%);
+    --panel: rgba(25, 13, 18, 0.92);
+    --panel-2: rgba(24, 52, 41, 0.94);
+    --border-gold: rgba(245, 196, 81, 0.38);
+    --text: #fdf8ee;
+    --muted: #d6c7b2;
+    --accent: #f5c451;
+    --accent-bright: #ffe08a;
+    --crimson: #991b1b;
+    --ok: #22c55e;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body {
+    margin: 0;
+    background: var(--bg-radial);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-x: hidden;
+  }
+  .banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    border-radius: 14px;
+    background: linear-gradient(90deg, rgba(127, 29, 29, 0.92), rgba(20, 56, 42, 0.95), rgba(127, 29, 29, 0.92));
+    border: 1px solid var(--border-gold);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+  .banner h1 {
+    margin: 0;
+    font-size: 1.2rem;
+    color: var(--accent-bright);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border-gold);
+    border-radius: 14px;
+    padding: 12px 16px;
+  }
+  .toolbar label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .toolbar input[type="number"], .toolbar input[type="text"] {
+    background: #0d1d17;
+    color: var(--text);
+    border: 1px solid var(--border-gold);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-weight: 700;
+  }
+  .toolbar input[type="number"] { width: 72px; }
+  .toolbar input[type="text"] { width: 190px; }
+  button {
+    border: 1px solid rgba(245, 196, 81, 0.28);
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-weight: 800;
+    cursor: pointer;
+    background: var(--panel-2);
+    color: var(--text);
+    transition: transform .08s, opacity .15s;
+  }
+  button:hover { opacity: .95; }
+  button:active { transform: scale(.97); }
+  button.primary {
+    background: linear-gradient(135deg, #f5c451, #eab308);
+    color: #1c0c09;
+    border-color: var(--accent-bright);
+  }
+  button.danger {
+    background: #7f1d1d;
+    border-color: #fca5a5;
+    color: #fef2f2;
+  }
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 16px;
+  }
+  .tombola-card {
+    background: var(--panel);
+    border: 2px solid var(--border-gold);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+    min-width: 0;
+    overflow: hidden;
+  }
+  .tombola-card {
+    background: var(--panel);
+    border: 2px solid var(--border-gold);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    font-weight: 900;
+    color: var(--accent-bright);
+    font-size: 1.02rem;
+  }
+  .card-stats {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    background: var(--panel-2);
+    border: 1px solid rgba(245, 196, 81, 0.3);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .pill.hit {
+    background: linear-gradient(135deg, #15803d, #22c55e);
+    color: #052e16;
+    border-color: #bbf7d0;
+  }
+  .matrix {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: clamp(2px, 0.7vw, 5px);
+    width: 100%;
+    min-width: 0;
+  }
+  .cell {
+    aspect-ratio: 1 / 1.08;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: clamp(0.75rem, 1.5vw, 1.15rem);
+    background: linear-gradient(180deg, #fff8e7, #f3e4c3);
+    color: #1e130d;
+    border: 1px solid rgba(245, 196, 81, 0.65);
+    cursor: pointer;
+    user-select: none;
+    transition: transform .08s, background .15s, color .15s;
+  }
+  .cell:hover { transform: scale(1.04); }
+  .cell.empty {
+    background: rgba(13, 27, 22, 0.72);
+    border: 1px dashed rgba(245, 196, 81, 0.18);
+    cursor: default;
+    transform: none;
+  }
+  .cell.marked {
+    background: linear-gradient(145deg, #b91c2c, #dc2626);
+    color: #fffbeb;
+    border-color: var(--accent-bright);
+    box-shadow: inset 0 0 0 2px rgba(255, 224, 138, 0.55);
+  }
+  .card-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .card-foot button {
+    padding: 5px 10px;
+    font-size: 0.8rem;
+  }
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: #1d0e13;
+    color: var(--accent-bright);
+    border: 2px solid var(--accent);
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-weight: 800;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media print {
+    .toolbar, .card-foot button, .toast { display: none !important; }
+    body { background: #fff; color: #000; padding: 0; }
+    .tombola-card { break-inside: avoid; border-color: #333; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+  <header class="banner">
+    <h1><span aria-hidden="true">🎄</span> Cartelle Tombola Quiz di Natale</h1>
+    <div style="font-weight:700; color:var(--text);">Tocca i numeri estratti per segnarli</div>
+  </header>
+
+  <section class="toolbar">
+    <label>
+      Squadra / Giocatore
+      <input type="text" id="playerName" placeholder="Es. Squadra 1" maxlength="32">
+    </label>
+    <button class="primary" id="newCardsBtn">Nuove cartelle</button>
+    <button id="clearMarksBtn">Pulisci segni</button>
+    <button id="printBtn">Stampa</button>
+    <button class="danger" id="resetAllBtn">Reset</button>
+  </section>
+
+  <main class="cards-grid" id="cardsGrid"></main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const STORAGE_KEY = "tombola_cartelle_natale_v1";
+const FIXED_CARD_COUNT = 2;
+
+let state = {
+  player: "Squadra 1",
+  count: FIXED_CARD_COUNT,
+  cards: [] // array di { id, grid: number[3][9], marked: number[] }
+};
+
+let toastTimer = null;
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    // Ignora eventuali blocchi di storage
+  }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed.cards) || parsed.cards.length === 0) return false;
+    const trimmedCards = parsed.cards.slice(0, FIXED_CARD_COUNT).map((c, idx) => ({
+      id: idx + 1,
+      grid: c.grid,
+      marked: Array.isArray(c.marked) ? c.marked : []
+    }));
+    while (trimmedCards.length < FIXED_CARD_COUNT) {
+      trimmedCards.push(generateTombolaCard(trimmedCards.length + 1));
+    }
+    state = {
+      player: typeof parsed.player === "string" ? parsed.player : "Squadra 1",
+      count: FIXED_CARD_COUNT,
+      cards: trimmedCards
+    };
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function shuffle(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// Genera una cartella 3x9 valida (5 numeri per riga, 15 totali, colonne ordinate per decina)
+function generateTombolaCard(id) {
+  for (let attempt = 0; attempt < 200; attempt++) {
+    const grid = Array.from({ length: 3 }, () => Array(9).fill(0));
+    const colCounts = Array(9).fill(0);
+    const rowCounts = [0, 0, 0];
+
+    // Scegli 5 colonne per ciascuna delle 3 righe
+    let ok = true;
+    for (let r = 0; r < 3; r++) {
+      const cols = shuffle([0,1,2,3,4,5,6,7,8]).slice(0, 5);
+      for (const c of cols) {
+        grid[r][c] = -1;
+        colCounts[c]++;
+        rowCounts[r]++;
+      }
+    }
+    if (colCounts.some(cnt => cnt === 0) || rowCounts.some(cnt => cnt !== 5)) continue;
+
+    // Assegna numeri unici per colonna (1-9, 10-19, ..., 80-90)
+    for (let c = 0; c < 9; c++) {
+      const min = c === 0 ? 1 : c * 10;
+      const max = c === 8 ? 90 : c * 10 + 9;
+      const needed = colCounts[c];
+      const pool = [];
+      for (let n = min; n <= max; n++) pool.push(n);
+      if (pool.length < needed) { ok = false; break; }
+      const chosen = shuffle(pool).slice(0, needed).sort((a, b) => a - b);
+      let idx = 0;
+      for (let r = 0; r < 3; r++) {
+        if (grid[r][c] === -1) {
+          grid[r][c] = chosen[idx++];
+        }
+      }
+    }
+    if (ok) return { id, grid, marked: [] };
+  }
+
+  // Fallback deterministico di sicurezza
+  const fallback = [
+    [1, 14, 0, 32, 0, 51, 64, 0, 81],
+    [0, 19, 25, 0, 44, 58, 0, 73, 0],
+    [7, 0, 29, 38, 49, 0, 69, 79, 90]
+  ];
+  return { id, grid: fallback, marked: [] };
+}
+
+function evaluateCard(card) {
+  const markedSet = new Set(card.marked);
+  let totalMarked = 0;
+
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 9; c++) {
+      const val = card.grid[r][c];
+      if (val > 0 && markedSet.has(val)) {
+        totalMarked++;
+      }
+    }
+  }
+
+  return { totalMarked };
+}
+
+function toggleMark(cardId, num) {
+  const card = state.cards.find(c => c.id === cardId);
+  if (!card || num <= 0) return;
+  const idx = card.marked.indexOf(num);
+  if (idx >= 0) card.marked.splice(idx, 1);
+  else card.marked.push(num);
+  saveState();
+  render();
+}
+
+function clearCardMarks(cardId) {
+  const card = state.cards.find(c => c.id === cardId);
+  if (!card) return;
+  card.marked = [];
+  saveState();
+  render();
+  showToast(`Segni rimossi dalla cartella #${cardId}`);
+}
+
+function render() {
+  document.getElementById("playerName").value = state.player;
+
+  const gridEl = document.getElementById("cardsGrid");
+  gridEl.innerHTML = "";
+
+  state.cards.forEach(card => {
+    const info = evaluateCard(card);
+    const markedSet = new Set(card.marked);
+
+    const cardEl = document.createElement("article");
+    cardEl.className = "tombola-card";
+
+    const pillsHtml = `<span class="pill">${info.totalMarked} / 15</span>`;
+
+    let cellsHtml = "";
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 9; c++) {
+        const val = card.grid[r][c];
+        if (val === 0) {
+          cellsHtml += `<div class="cell empty" aria-hidden="true"></div>`;
+        } else {
+          const isMarked = markedSet.has(val);
+          cellsHtml += `<button type="button" class="cell ${isMarked ? "marked" : ""}" data-card="${card.id}" data-num="${val}" aria-pressed="${isMarked}">${val}</button>`;
+        }
+      }
+    }
+
+    cardEl.innerHTML = `
+      <div class="card-head">
+        <div class="card-title">${escapeHtml(state.player || "Giocatore")} — Cartella #${card.id}</div>
+        <div class="card-stats">${pillsHtml}</div>
+      </div>
+      <div class="matrix">${cellsHtml}</div>
+      <div class="card-foot">
+        <button type="button" data-clear="${card.id}">Pulisci cartella</button>
+      </div>
+    `;
+
+    cardEl.querySelectorAll("button.cell").forEach(btn => {
+      btn.addEventListener("click", () => {
+        toggleMark(Number(btn.dataset.card), Number(btn.dataset.num));
+      });
+    });
+
+    cardEl.querySelector("[data-clear]").addEventListener("click", (e) => {
+      clearCardMarks(Number(e.currentTarget.dataset.clear));
+    });
+
+    gridEl.appendChild(cardEl);
+  });
+}
+
+function escapeHtml(str) {
+  return str.replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+}
+
+function createCards(count = FIXED_CARD_COUNT) {
+  state.count = FIXED_CARD_COUNT;
+  state.cards = Array.from({ length: FIXED_CARD_COUNT }, (_, i) => generateTombolaCard(i + 1));
+  saveState();
+  render();
+}
+
+document.getElementById("playerName").addEventListener("input", (e) => {
+  state.player = e.target.value;
+  saveState();
+  document.querySelectorAll(".card-title").forEach((el, idx) => {
+    const id = state.cards[idx]?.id ?? (idx + 1);
+    el.textContent = `${state.player || "Giocatore"} — Cartella #${id}`;
+  });
+});
+
+document.getElementById("newCardsBtn").addEventListener("click", () => {
+  createCards(FIXED_CARD_COUNT);
+  showToast("Nuove cartelle generate");
+});
+
+document.getElementById("clearMarksBtn").addEventListener("click", () => {
+  state.cards.forEach(c => { c.marked = []; });
+  saveState();
+  render();
+  showToast("Tutti i segni rimossi");
+});
+
+document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+document.getElementById("resetAllBtn").addEventListener("click", () => {
+  state.player = "Squadra 1";
+  createCards(FIXED_CARD_COUNT);
+  showToast("Cartelle reimpostate");
+});
+
+if (!loadState()) {
+  createCards(FIXED_CARD_COUNT);
+} else {
+  render();
+}
+</script>
+</body>
+</html>
